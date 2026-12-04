@@ -14,6 +14,7 @@ import { MatTabChangeEvent } from '@angular/material/tabs';
 import { SgaCalendarioMidService } from 'src/app/services/sga_calendario_mid.service';
 import { EventoService } from 'src/app/services/evento.service';
 import { CalendarioActualizacionService } from 'src/app/services/calendario-actualizacion.service';
+import { PermisosService } from 'src/app/services/permisos.service';
 
 @Component({
     selector: 'list-calendario-academico',
@@ -38,6 +39,11 @@ export class ListCalendarioAcademicoComponent implements OnInit {
   displayedColumnsTable: string[] = ['Nombre', "Dirigido" ];
   dataSource!: MatTableDataSource<any>;
   view!: boolean
+  puedeCrearCalendario = false;
+  puedeClonarCalendario = false;
+  puedeEditarCalendario = false;
+  puedeInactivarCalendario = false;
+  puedeAsignarProgramas = false;
 
   constructor(
     private translate: TranslateService,
@@ -48,7 +54,8 @@ export class ListCalendarioAcademicoComponent implements OnInit {
     private popUpManager: PopUpManager,
     private sgaCalendarioMidService: SgaCalendarioMidService,
     private eventoService: EventoService,
-    private calendarioActualizacionService: CalendarioActualizacionService
+    private calendarioActualizacionService: CalendarioActualizacionService,
+    private permisosService: PermisosService
   ) { }
   recargarDespuesClon(newItem: any) {
     this.calendarForEditId = newItem;
@@ -66,7 +73,16 @@ export class ListCalendarioAcademicoComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.cargarPermisos();
     this.nivel_load()
+  }
+
+  cargarPermisos() {
+    this.permisosService.tienePermiso('Crear_Calendario_Academico').then(v => this.puedeCrearCalendario = v);
+    this.permisosService.tienePermiso('Clonar_Calendario_Academico').then(v => this.puedeClonarCalendario = v);
+    this.permisosService.tienePermiso('Editar_Calendario_Academico').then(v => this.puedeEditarCalendario = v);
+    this.permisosService.tienePermiso('Inactivar_Calendario_Academico').then(v => this.puedeInactivarCalendario = v);
+    this.permisosService.tienePermiso('Asignar_Programas_Calendario').then(v => this.puedeAsignarProgramas = v);
   }
 
   cargarCalendarios() {
@@ -91,7 +107,9 @@ export class ListCalendarioAcademicoComponent implements OnInit {
             };
           });
 
-          this.dataSource = new MatTableDataSource(this.data)
+          this.data.sort((a: any, b: any) => this.compararCalendarios(a, b));
+          this.dataSource = new MatTableDataSource(this.data);
+          this.dataSource.sortingDataAccessor = (row: any, columna: string) => this.valorOrden(row, columna);
           setTimeout(() => {
             this.dataSource.paginator = this.paginator;
             this.dataSource.sort = this.sort;
@@ -103,6 +121,41 @@ export class ListCalendarioAcademicoComponent implements OnInit {
         this.popUpManager.showErrorToast(this.translate.instant('ERROR.general'));
       },
     });
+  }
+
+  compararCalendarios(a: any, b: any): number {
+    const periodo = this.clavePeriodo(b.Periodo) - this.clavePeriodo(a.Periodo);
+    if (periodo !== 0) {
+      return periodo;
+    }
+    const estado = Number(!!b.Activo) - Number(!!a.Activo);
+    if (estado !== 0) {
+      return estado;
+    }
+    return String(a.Nombre || '').localeCompare(String(b.Nombre || ''));
+  }
+
+  clavePeriodo(periodo: any): number {
+    const coincidencia = String(periodo || '').toUpperCase().match(/(\d{4})\s*[-_ ]?\s*([0-9]+|I{1,3})?/);
+    if (!coincidencia) {
+      return 0;
+    }
+    const romanos: { [clave: string]: number } = { I: 1, II: 2, III: 3 };
+    const termino = coincidencia[2] ? (romanos[coincidencia[2]] ?? Number(coincidencia[2])) : 0;
+    return Number(coincidencia[1]) * 10 + termino;
+  }
+
+  valorOrden(row: any, columna: string): string | number {
+    switch (columna) {
+      case 'Periodo_Académico':
+        return this.clavePeriodo(row.Periodo);
+      case 'Nivel':
+        return String(row.NivelNombre || '').toLowerCase();
+      case 'Estado':
+        return row.Activo ? 1 : 0;
+      default:
+        return String(row[columna] ?? '').toLowerCase();
+    }
   }
 
   applyFilterProces(event: Event) {

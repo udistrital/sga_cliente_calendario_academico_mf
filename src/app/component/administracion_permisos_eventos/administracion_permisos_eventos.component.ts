@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { PopUpManager } from 'src/app/managers/popUpManager';
 import { ConfiguracionService } from 'src/app/services/configuracion.service';
 import { EventoService } from 'src/app/services/evento.service';
+import { PermisosService } from 'src/app/services/permisos.service';
 
 interface PerfilGestion {
   Id: number;
@@ -43,15 +44,18 @@ export class AdministracionPermisosEventosComponent implements OnInit {
   filtroAsignados = '';
   cargando = false;
   guardandoPerfilId: number | null = null;
+  puedeGestionarPerfiles = false;
 
   constructor(
     private eventoService: EventoService,
     private configuracionService: ConfiguracionService,
     private popUpManager: PopUpManager,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private permisosService: PermisosService
   ) {}
 
   ngOnInit(): void {
+    this.permisosService.tienePermiso('Gestionar_Perfiles_Gestores_Evento').then(v => this.puedeGestionarPerfiles = v);
     this.cargarDatosIniciales();
   }
 
@@ -155,10 +159,23 @@ export class AdministracionPermisosEventosComponent implements OnInit {
   }
 
   get perfilesAsignados(): PerfilGestion[] {
-    const idsActivos = new Set(this.relaciones.filter((relacion) => relacion.Activo).map((relacion) => relacion.PerfilId));
+    const idsActivos = this.idsPerfilesAsignados();
     return this.perfiles
       .filter((perfil) => idsActivos.has(perfil.Id))
       .filter((perfil) => this.coincideFiltro(perfil, this.filtroAsignados));
+  }
+
+  get totalAsignados(): number {
+    const idsActivos = this.idsPerfilesAsignados();
+    return this.perfiles.filter((perfil) => idsActivos.has(perfil.Id)).length;
+  }
+
+  get totalDisponibles(): number {
+    return this.perfiles.length - this.totalAsignados;
+  }
+
+  private idsPerfilesAsignados(): Set<number> {
+    return new Set(this.relaciones.filter((relacion) => relacion.Activo).map((relacion) => relacion.PerfilId));
   }
 
   get eventoCatalogosFiltrados(): EventoCatalogoGestion[] {
@@ -174,7 +191,7 @@ export class AdministracionPermisosEventosComponent implements OnInit {
   }
 
   get perfilesDisponibles(): PerfilGestion[] {
-    const idsActivos = new Set(this.relaciones.filter((relacion) => relacion.Activo).map((relacion) => relacion.PerfilId));
+    const idsActivos = this.idsPerfilesAsignados();
     return this.perfiles
       .filter((perfil) => !idsActivos.has(perfil.Id))
       .filter((perfil) => this.coincideFiltro(perfil, this.filtroDisponibles));
