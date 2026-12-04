@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { PopUpManager } from 'src/app/managers/popUpManager';
 import { ConfiguracionService } from 'src/app/services/configuracion.service';
 import { EventoService } from 'src/app/services/evento.service';
+import { PermisosService } from 'src/app/services/permisos.service';
 
 interface PerfilGestion {
   Id: number;
@@ -43,15 +44,18 @@ export class AdministracionPermisosEventosComponent implements OnInit {
   filtroAsignados = '';
   cargando = false;
   guardandoPerfilId: number | null = null;
+  puedeGestionarPerfiles = false;
 
   constructor(
     private eventoService: EventoService,
     private configuracionService: ConfiguracionService,
     private popUpManager: PopUpManager,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private permisosService: PermisosService
   ) {}
 
   ngOnInit(): void {
+    this.permisosService.tienePermiso('Gestionar_Perfiles_Gestores_Evento').then(v => this.puedeGestionarPerfiles = v);
     this.cargarDatosIniciales();
   }
 

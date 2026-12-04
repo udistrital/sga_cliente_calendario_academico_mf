@@ -14,18 +14,20 @@
           <mat-card>
             <mat-card-content>
               <!-- BUSCADOR Y BOTON -->
-              <mat-toolbar>
-                <button
-                  mat-mini-fab
-                  color="accent"
-                  (click)="onCreate($event)"
-                  [matTooltip]="
-                    'calendario.tooltip_crear' | translate
-                  "
-                >
-                  <mat-icon class="icono-agregar">add</mat-icon>
-                </button>
-              </mat-toolbar>
+              @if (puedeCrearCalendario) {
+                <mat-toolbar>
+                  <button
+                    mat-mini-fab
+                    color="accent"
+                    (click)="onCreate($event)"
+                    [matTooltip]="
+                      'calendario.tooltip_crear' | translate
+                    "
+                  >
+                    <mat-icon class="icono-agregar">add</mat-icon>
+                  </button>
+                </mat-toolbar>
+              }
               <mat-form-field class="filtro">
                 <mat-label>{{ "GLOBAL.buscar" | translate }}</mat-label>
                 <input
@@ -112,54 +114,62 @@
                             "calendario.tooltip_detalle" | translate
                           }}</span>
                         </button>
-                        <button
-                          mat-menu-item
-                          (click)="onAction({ action: 'assign', data: row })"
-                        >
-                          <mat-icon class="icono-programas" fontIcon="extension"></mat-icon>
-                          <span>{{
-                            "calendario.tooltip_asignar_proyecto" | translate
-                          }}</span>
-                        </button>
-                        <button
-                          mat-menu-item
-                          (click)="onAction({ action: 'clone', data: row })"
-                        >
-                          <mat-icon class="icono-clonar" fontIcon="content_copy"></mat-icon>
-                          <span>{{
-                            "calendario.tooltip_clonar" | translate
-                          }}</span>
-                        </button>
-                        <button
-                          mat-menu-item
-                          (click)="
-                            onAction({
-                              action: 'edit',
-                              data: row,
-                              editable: false
-                            })
-                          "
-                        >
-                          <mat-icon class="icono-editar" fontIcon="edit"></mat-icon>
-                          <span>{{
-                            "calendario.tooltip_editar" | translate
-                          }}</span>
-                        </button>
-                        <button
-                          mat-menu-item
-                          (click)="onAction({ action: 'delete', data: row })"
-                        >
-                          <mat-icon
-                            [ngClass]="row.Activo ? 'icono-desactivar' : 'icono-activar'"
-                            [fontIcon]="row.Activo ? 'unpublished' : 'check_circle'"
-                          ></mat-icon>
-                          <span>{{
-                            (row.Activo
-                              ? "calendario.tooltip_desactivar_calendario"
-                              : "calendario.tooltip_activar_calendario"
-                            ) | translate
-                          }}</span>
-                        </button>
+                        @if (puedeAsignarProgramas) {
+                          <button
+                            mat-menu-item
+                            (click)="onAction({ action: 'assign', data: row })"
+                          >
+                            <mat-icon class="icono-programas" fontIcon="extension"></mat-icon>
+                            <span>{{
+                              "calendario.tooltip_asignar_proyecto" | translate
+                            }}</span>
+                          </button>
+                        }
+                        @if (puedeClonarCalendario) {
+                          <button
+                            mat-menu-item
+                            (click)="onAction({ action: 'clone', data: row })"
+                          >
+                            <mat-icon class="icono-clonar" fontIcon="content_copy"></mat-icon>
+                            <span>{{
+                              "calendario.tooltip_clonar" | translate
+                            }}</span>
+                          </button>
+                        }
+                        @if (puedeEditarCalendario) {
+                          <button
+                            mat-menu-item
+                            (click)="
+                              onAction({
+                                action: 'edit',
+                                data: row,
+                                editable: false
+                              })
+                            "
+                          >
+                            <mat-icon class="icono-editar" fontIcon="edit"></mat-icon>
+                            <span>{{
+                              "calendario.tooltip_editar" | translate
+                            }}</span>
+                          </button>
+                        }
+                        @if (puedeInactivarCalendario) {
+                          <button
+                            mat-menu-item
+                            (click)="onAction({ action: 'delete', data: row })"
+                          >
+                            <mat-icon
+                              [ngClass]="row.Activo ? 'icono-desactivar' : 'icono-activar'"
+                              [fontIcon]="row.Activo ? 'unpublished' : 'check_circle'"
+                            ></mat-icon>
+                            <span>{{
+                              (row.Activo
+                                ? "calendario.tooltip_desactivar_calendario"
+                                : "calendario.tooltip_activar_calendario"
+                              ) | translate
+                            }}</span>
+                          </button>
+                        }
                       </mat-menu>
                     </td>
                   </ng-container>
@@ -187,7 +197,7 @@
             </mat-card-content>
           </mat-card>
         </mat-tab>
-        <mat-tab label="{{ 'GLOBAL.formulario' | translate }}">
+        <mat-tab label="{{ 'GLOBAL.formulario' | translate }}" [disabled]="!puedeCrearCalendario && !calendarForEditId">
           <mat-card>
             <mat-card-content>
               <def-calendario-academico
