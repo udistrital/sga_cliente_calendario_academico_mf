@@ -6,7 +6,6 @@ import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
 import { PopUpManager } from '../../managers/popUpManager';
 import * as moment from 'moment';
 import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { SgaCalendarioMidService } from '../../services/sga_calendario_mid.service';
 import { ConfiguracionService } from 'src/app/services/configuracion.service';
@@ -30,11 +29,8 @@ export class EdicionActividadesProgramasComponent implements OnInit {
   facultadSeleccionada: number | null = null;
   actividad: string = "";
   descripcion_actividad: string = "";
-  proceso_detalle: boolean = false;
   editar_actividad: boolean = false;
   nombre_proceso: string = "";
-  descripcion_proceso: string = "";
-  periodicidad_proceso: string = "";
   periodo: string = "";
   fecha_inicio_org: string = "";
   fecha_fin_org: string = "";
@@ -44,7 +40,6 @@ export class EdicionActividadesProgramasComponent implements OnInit {
   responsableDisplayedColumns: string[] = ['Nombre'];
   dataSource!: MatTableDataSource<any>;
   dataSource2!: MatTableDataSource<any>
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   settings!: Object;
@@ -57,8 +52,7 @@ export class EdicionActividadesProgramasComponent implements OnInit {
   ActivityEditor!: FormGroup;
   ActividadEditable: boolean = false;
   programasAsociados: number = 0;
-  filtroProgramasAsociados: string = '';
-  filtroProgramasDisponibles: string = '';
+  filtroProgramas: string = '';
   programasOriginales: number[] = [];
 
   constructor(
@@ -75,25 +69,16 @@ export class EdicionActividadesProgramasComponent implements OnInit {
     if(this.vista == "select"){
       this.select_proyectos_act = true;
       this.actividad_detalle_proyectos = false;
-      this.proceso_detalle = false;
       this.editar_actividad = false;
     }
     if(this.vista == "view"){
       this.select_proyectos_act = false;
       this.actividad_detalle_proyectos = true;
-      this.proceso_detalle = false;
-      this.editar_actividad = false;
-    }
-    if(this.vista == "process"){
-      this.select_proyectos_act = false;
-      this.actividad_detalle_proyectos = false;
-      this.proceso_detalle = true;
       this.editar_actividad = false;
     }
     if(this.vista == "edit_act"){
       this.select_proyectos_act = false;
       this.actividad_detalle_proyectos = false;
-      this.proceso_detalle = false;
       this.editar_actividad = true;
     }
     this.dialogRef.backdropClick().subscribe(() => this.closeDialog());
@@ -132,7 +117,7 @@ export class EdicionActividadesProgramasComponent implements OnInit {
       let tablaFechas: any[] = [];
       deps.fechas.forEach((fdep: { Id: any; Inicio: moment.MomentInput; Fin: moment.MomentInput; Modificacion: moment.MomentInput; }) => {
         tablaFechas.push({
-          ProyectoCurricular: this.data.projects.find((p: { Id: any; }) => p.Id == fdep.Id).Nombre,
+          ProyectoCurricular: this.data.projects?.find((p: { Id: any; }) => p.Id == fdep.Id)?.Nombre || fdep.Id,
           FechaInicio:  this.parseDisplayDate(fdep.Inicio).format('DD/MM/YYYY HH:mm'),
           FechaFin: this.parseDisplayDate(fdep.Fin).format('DD/MM/YYYY HH:mm'),
           FechaEdicion: this.parseDisplayDate(fdep.Modificacion).format('DD/MM/YYYY'),
@@ -140,11 +125,6 @@ export class EdicionActividadesProgramasComponent implements OnInit {
       })
       this.dataSource = new MatTableDataSource(tablaFechas);
     
-    }
-    if(this.proceso_detalle){
-      this.nombre_proceso = this.data.process.Nombre;
-      this.descripcion_proceso = this.data.process.Descripcion;
-      this.periodicidad_proceso = this.data.process.TipoRecurrenciaId.Nombre;
     }
     if(this.editar_actividad){
       this.data.activity.DependenciaId = this.normalizarDependenciaId(this.data.activity.DependenciaId);
@@ -198,15 +178,17 @@ export class EdicionActividadesProgramasComponent implements OnInit {
     if (this.actividad_detalle_proyectos) {
       return `${this.translate.instant('calendario.actividad')}: ${this.actividad || ''}`;
     }
-    if (this.proceso_detalle) {
-      return this.translate.instant('calendario.proceso');
-    }
-    return this.translate.instant('calendario.edicion_actividades');
+    return this.actividad || this.translate.instant('calendario.edicion_actividades');
+  }
+
+  filtrarDetalle(event: Event) {
+    const valor = (event.target as HTMLInputElement).value;
+    this.dataSource.filter = valor.trim().toLowerCase();
   }
 
   dialogSubtitle(): string {
-    if (this.editar_actividad) {
-      return [this.nombre_proceso, this.periodo].filter(Boolean).join(' - ');
+    if (this.select_proyectos_act) {
+      return this.data?.activity?.Nombre || '';
     }
     return this.actividad_detalle_proyectos ? this.descripcion_actividad : '';
   }
@@ -349,12 +331,12 @@ export class EdicionActividadesProgramasComponent implements OnInit {
 
   programasAsociadosFiltrados() {
     const seleccionados = this.programasSeleccionados();
-    return this.projectsFiltrados(this.filtroProgramasAsociados).filter((project) => seleccionados.includes(Number(project.Id)));
+    return this.projectsFiltrados(this.filtroProgramas).filter((project) => seleccionados.includes(Number(project.Id)));
   }
 
   programasDisponiblesFiltrados() {
     const seleccionados = this.programasSeleccionados();
-    return this.projectsFiltrados(this.filtroProgramasDisponibles).filter((project) => !seleccionados.includes(Number(project.Id)));
+    return this.projectsFiltrados(this.filtroProgramas).filter((project) => !seleccionados.includes(Number(project.Id)));
   }
 
   projectsFiltrados(filtro: string) {
@@ -390,6 +372,57 @@ export class EdicionActividadesProgramasComponent implements OnInit {
       ? Array.from(new Set([...seleccionados, Number(programaId)]))
       : seleccionados.filter((id) => id !== Number(programaId));
     this.SelectorDeps.controls['Dependencias'].setValue(nextValue);
+  }
+
+  agregarProgramasFiltrados() {
+    const seleccionados = this.programasSeleccionados();
+    const nuevos = this.programasDisponiblesFiltrados().map((project: any) => Number(project.Id)).filter((id: number) => id > 0);
+    this.SelectorDeps.controls['Dependencias'].setValue(Array.from(new Set([...seleccionados, ...nuevos])));
+  }
+
+  quitarProgramasFiltrados() {
+    const quitables = new Set(
+      this.programasAsociadosFiltrados()
+        .map((project: any) => Number(project.Id))
+        .filter((id: number) => !this.programaNoDesasociable(id))
+    );
+    this.SelectorDeps.controls['Dependencias'].setValue(this.programasSeleccionados().filter((id: number) => !quitables.has(id)));
+  }
+
+  hayProgramasQuitables(): boolean {
+    return this.programasAsociadosFiltrados().some((project: any) => !this.programaNoDesasociable(project.Id));
+  }
+
+  hayProgramasBloqueados(): boolean {
+    return this.programasSeleccionados().some((id: number) => this.programaNoDesasociable(id));
+  }
+
+  esProgramaNuevo(programaId: any): boolean {
+    const id = Number(programaId);
+    return !this.programasOriginales.includes(id) && this.programasSeleccionados().includes(id);
+  }
+
+  programaSeRetirara(programaId: any): boolean {
+    const id = Number(programaId);
+    return this.programasOriginales.includes(id) && !this.programasSeleccionados().includes(id);
+  }
+
+  totalProgramasNuevos(): number {
+    return this.programasSeleccionados().filter((id: number) => !this.programasOriginales.includes(id)).length;
+  }
+
+  totalProgramasRetirados(): number {
+    const seleccionados = this.programasSeleccionados();
+    return this.programasOriginales.filter((id: number) => !seleccionados.includes(id)).length;
+  }
+
+  hayCambiosProgramas(): boolean {
+    return this.totalProgramasNuevos() > 0 || this.totalProgramasRetirados() > 0;
+  }
+
+  nombreFacultadPrograma(project: any): string {
+    const facultadId = this.filtrosAlcanceService.facultadIdPrograma(project);
+    return this.facultades.find((facultad: any) => Number(facultad.Id) === facultadId)?.Nombre || '';
   }
 
   programaNoDesasociable(programaId: number) {

@@ -51,6 +51,7 @@ import {
   GestionExtensionesActividadComponent,
   GestionExtensionesActividadResult,
 } from '../gestion-extensiones-actividad/gestion-extensiones-actividad.component';
+import { avanceActividad, duracionDias, estadoTemporal, ordenarPorInicio } from 'src/app/utils/tiempo-actividad';
 
 @Component({
     selector: 'def-calendario-academico',
@@ -73,9 +74,9 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
     'Acciones',
   ];
   displayedColumnsExtension: string[] = ['Nombre', 'Descripcion', 'Activo', 'Acciones'];
-  dataSource!: MatTableDataSource<Proceso>;
+  dataSource = new MatTableDataSource<Proceso>([]);
   datasourceActivity!: MatTableDataSource<Actividad>;
-  datasourceExtension!: MatTableDataSource<Proceso>;
+  datasourceExtension = new MatTableDataSource<Proceso>([]);
 
   //processTable!: LocalDataSource;
   activities!: Actividad[];
@@ -86,6 +87,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
   calendarClone!: CalendarioClone;
   calendarioEvento: CalendarioEvento;
   activetabs: boolean = false;
+  indiceProceso = 0;
   activebutton: boolean = false;
   activetabsClone: boolean = false;
   //calendarForm!: FormGroup;
@@ -133,6 +135,8 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
   calendarCloneOut = new EventEmitter<number>();
   @Output()
   newCalendar = new EventEmitter<void>();
+  @Output()
+  regresar = new EventEmitter<void>();
   private readonly destroy$ = new Subject<void>();
   private loadCalendarVersion = 0;
 
@@ -375,6 +379,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
                 this.dataSource = new MatTableDataSource(this.processes);
                 this.datasourceActivity = new MatTableDataSource<Actividad>();
               }
+              this.agregarProcesosSinActividades(loadVersion);
               this.calendarForm.patchValue({
                 resolucion: this.calendar.resolucion,
                 anno: this.calendar.anno,
@@ -421,13 +426,73 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
     }
   }
 
+  agregarProcesosSinActividades(loadVersion: number) {
+    const calendarioId = this.calendar.calendarioId;
+    this.eventoService.get('proceso?query=CalendarioID__Id:' + calendarioId + '&limit=0').subscribe(
+      (procesos: any) => {
+        if (loadVersion !== this.loadCalendarVersion || !Array.isArray(procesos)) {
+          return;
+        }
+        const idsCargados = new Set(this.processes.map((proceso: Proceso) => Number(proceso.procesoId)));
+        const faltantes = procesos.filter((proceso: any) => proceso && proceso.Id && !idsCargados.has(Number(proceso.Id)));
+        if (faltantes.length === 0) {
+          return;
+        }
+        faltantes.forEach((proceso: any) => {
+          const procesoSinActividades = new Proceso();
+          const tipoRecurrenciaId = proceso.TipoRecurrenciaId?.Id ?? proceso.TipoRecurrenciaId;
+          procesoSinActividades.procesoId = proceso.Id;
+          procesoSinActividades.Nombre = proceso.Nombre || proceso.ProcesoCatalogoId?.Nombre || '';
+          procesoSinActividades.Descripcion = proceso.Descripcion || proceso.ProcesoCatalogoId?.Descripcion || '';
+          procesoSinActividades.ProcesoCatalogoId = proceso.ProcesoCatalogoId;
+          procesoSinActividades.TipoRecurrenciaId = { Id: tipoRecurrenciaId };
+          procesoSinActividades.CalendarioId = { Id: calendarioId };
+          procesoSinActividades.Activo = proceso.Activo;
+          procesoSinActividades.actividades = new MatTableDataSource<Actividad>();
+          this.processes.push(procesoSinActividades);
+        });
+        this.dataSource = new MatTableDataSource(this.processes);
+      },
+      () => {},
+    );
+  }
+
   applyFilterProces(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.datasourceExtension.filter = filterValue.trim().toLowerCase();
 
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
     }
+  }
+
+  indiceProcesoSeleccionado(): number {
+    return Math.min(this.indiceProceso, Math.max(this.processes.length - 1, 0));
+  }
+
+  procesoSeleccionado(): Proceso {
+    return this.processes[this.indiceProcesoSeleccionado()];
+  }
+
+  seleccionarProceso(indice: number) {
+    this.indiceProceso = indice;
+  }
+
+  actividadesOrdenadas(proceso: Proceso): Actividad[] {
+    return ordenarPorInicio(proceso.actividades.filteredData);
+  }
+
+  estadoTemporal(actividad: Actividad): string | null {
+    return estadoTemporal(actividad);
+  }
+
+  avanceActividad(actividad: Actividad): number {
+    return avanceActividad(actividad);
+  }
+
+  duracionDias(actividad: Actividad): number {
+    return duracionDias(actividad);
   }
 
   applyFilterActividades(event: Event, data: any, i: number) {
@@ -1032,7 +1097,6 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
   addProcess(event: any) {
     const processConfig = new MatDialogConfig();
     processConfig.width = '800px';
-    processConfig.height = '400px';
     processConfig.maxWidth = '94vw';
     processConfig.maxHeight = '90vh';
     processConfig.panelClass = 'sga-modal-panel';
@@ -1058,6 +1122,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
             process.Activo = response.Data['Activo'];
             process.actividades = new MatTableDataSource<Actividad>();
             this.processes.push(process);
+            this.indiceProceso = this.processes.length - 1;
             this.addActivity(null, process);
             //this.processTable.load(this.processes);
 
@@ -1082,7 +1147,6 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
   editProcess(event: any) {
     const processConfig = new MatDialogConfig();
     processConfig.width = '800px';
-    processConfig.height = '400px';
     processConfig.maxWidth = '94vw';
     processConfig.maxHeight = '90vh';
     processConfig.panelClass = 'sga-modal-panel';
@@ -1153,6 +1217,10 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
   }
 
   addActivity(event: any, process: Proceso) {
+    if (process?.Activo === false) {
+      this.popUpManager.showErrorToast(this.translate.instant('calendario.proceso_inactivo_sin_actividades'));
+      return;
+    }
     const activityConfig = new MatDialogConfig();
     activityConfig.width = '1040px';
     activityConfig.maxWidth = '95vw';
@@ -1319,6 +1387,14 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
 
   cleanURL(oldURL: string): SafeResourceUrl {
     return this.sanitization.bypassSecurityTrustUrl(oldURL);
+  }
+
+  quitarResolucion(fileInput: HTMLInputElement) {
+    this.fileResolucion = null;
+    fileInput.value = '';
+    this.calendarForm.patchValue({
+      fileResolucion: '',
+    });
   }
 
   onInputFileResolucion(event: any) {
