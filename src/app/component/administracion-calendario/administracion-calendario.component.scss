@@ -1,38 +1,32 @@
-//HOVER SOBRE LAS FILAS
-.mat-mdc-row:hover .mat-mdc-cell {
-  background-color: var(--color100);
+@use "sass:meta";
+
+$azul-oscuro: #02547c;
+
+@include meta.load-css("../../../assets/styles/consulta-calendario");
+@include meta.load-css("../../../assets/styles/procesos-actividades");
+
+.pie-proceso {
+  min-height: 40px;
 }
 
-// COLOR EN LOS MAT-EXPANSION-PANEL
-.mat-expansion-panel-gradient {
-    background: var(--color100);
-}
-
-.full-width {
-  width: 100%;
-}
-
-.icon-search {
-  margin-right: 8px;
-}
-
-.activity-status {
+.periodicidad-proceso {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 5.5rem;
-  padding: 0.35rem 0.65rem;
+  gap: 4px;
+  padding: 2px 10px;
   border-radius: 999px;
-  color: white;
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1;
+  background-color: #e1edf2;
+  color: $azul-oscuro;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.activity-status.active {
-  background-color: var(--success-accent);
+.periodicidad-proceso mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
 }
 
-.activity-status.inactive {
-  background-color: var(--danger-base);
+.acciones-actividad button:disabled {
+  color: rgba(0, 0, 0, 0.26) !important;
 }
