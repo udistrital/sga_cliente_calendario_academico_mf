@@ -95,15 +95,17 @@
                   <strong>{{ perfil.Nombre }}</strong>
                   <small>ID {{ perfil.Id }}</small>
                 </div>
-                <button
-                  mat-stroked-button
-                  type="button"
-                  class="boton-asignar"
-                  (click)="agregarPerfil(perfil)"
-                  [disabled]="guardandoPerfilId !== null">
-                  <mat-icon>add</mat-icon>
-                  {{ 'GLOBAL.asignar' | translate }}
-                </button>
+                @if (puedeGestionarPerfiles) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="boton-asignar"
+                    (click)="agregarPerfil(perfil)"
+                    [disabled]="guardandoPerfilId !== null">
+                    <mat-icon>add</mat-icon>
+                    {{ 'GLOBAL.asignar' | translate }}
+                  </button>
+                }
               </article>
             } @empty {
               <div class="lista-vacia">
@@ -133,15 +135,17 @@
                   <strong>{{ perfil.Nombre }}</strong>
                   <small>ID {{ perfil.Id }}</small>
                 </div>
-                <button
-                  mat-stroked-button
-                  type="button"
-                  class="boton-retirar"
-                  (click)="retirarPerfil(perfil)"
-                  [disabled]="guardandoPerfilId !== null">
-                  <mat-icon>remove</mat-icon>
-                  {{ 'GLOBAL.eliminar' | translate }}
-                </button>
+                @if (puedeGestionarPerfiles) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="boton-retirar"
+                    (click)="retirarPerfil(perfil)"
+                    [disabled]="guardandoPerfilId !== null">
+                    <mat-icon>remove</mat-icon>
+                    {{ 'GLOBAL.eliminar' | translate }}
+                  </button>
+                }
               </article>
             } @empty {
               <div class="lista-vacia">

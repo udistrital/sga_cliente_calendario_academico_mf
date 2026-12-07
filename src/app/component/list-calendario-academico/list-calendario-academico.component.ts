@@ -14,6 +14,7 @@ import { MatTabChangeEvent } from '@angular/material/tabs';
 import { SgaCalendarioMidService } from 'src/app/services/sga_calendario_mid.service';
 import { EventoService } from 'src/app/services/evento.service';
 import { CalendarioActualizacionService } from 'src/app/services/calendario-actualizacion.service';
+import { PermisosService } from 'src/app/services/permisos.service';
 
 @Component({
     selector: 'list-calendario-academico',
@@ -38,6 +39,11 @@ export class ListCalendarioAcademicoComponent implements OnInit {
   displayedColumnsTable: string[] = ['Nombre', "Dirigido" ];
   dataSource!: MatTableDataSource<any>;
   view!: boolean
+  puedeCrearCalendario = false;
+  puedeClonarCalendario = false;
+  puedeEditarCalendario = false;
+  puedeInactivarCalendario = false;
+  puedeAsignarProgramas = false;
 
   constructor(
     private translate: TranslateService,
@@ -48,7 +54,8 @@ export class ListCalendarioAcademicoComponent implements OnInit {
     private popUpManager: PopUpManager,
     private sgaCalendarioMidService: SgaCalendarioMidService,
     private eventoService: EventoService,
-    private calendarioActualizacionService: CalendarioActualizacionService
+    private calendarioActualizacionService: CalendarioActualizacionService,
+    private permisosService: PermisosService
   ) { }
   recargarDespuesClon(newItem: any) {
     this.calendarForEditId = newItem;
@@ -66,7 +73,16 @@ export class ListCalendarioAcademicoComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.cargarPermisos();
     this.nivel_load()
+  }
+
+  cargarPermisos() {
+    this.permisosService.tienePermiso('Crear_Calendario_Academico').then(v => this.puedeCrearCalendario = v);
+    this.permisosService.tienePermiso('Clonar_Calendario_Academico').then(v => this.puedeClonarCalendario = v);
+    this.permisosService.tienePermiso('Editar_Calendario_Academico').then(v => this.puedeEditarCalendario = v);
+    this.permisosService.tienePermiso('Inactivar_Calendario_Academico').then(v => this.puedeInactivarCalendario = v);
+    this.permisosService.tienePermiso('Asignar_Programas_Calendario').then(v => this.puedeAsignarProgramas = v);
   }
 
   cargarCalendarios() {
