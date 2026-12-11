@@ -26,10 +26,10 @@ export class CalendarioProyectoComponent {
   showCalendar: boolean = false;
 
   constructor(
-    private filtrosAlcanceService: CalendarioFiltrosAlcanceService,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
+    private readonly filtrosAlcanceService: CalendarioFiltrosAlcanceService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
   ) {
     this.selectedPeriod = new FormControl('');
     this.selectedFaculty = new FormControl({ value: '', disabled: true });

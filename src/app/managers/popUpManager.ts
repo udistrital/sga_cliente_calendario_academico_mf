@@ -10,9 +10,9 @@ import { GlobalLoadingStateService } from '../services/global-loading-state.serv
 })
 export class PopUpManager {
   constructor(
-    private snackBar: MatSnackBar,
-    private translate: TranslateService,
-    private loadingState: GlobalLoadingStateService,
+    private readonly snackBar: MatSnackBar,
+    private readonly translate: TranslateService,
+    private readonly loadingState: GlobalLoadingStateService,
   ) {}
 
   showToast(message: string, duration: number = 3000) {

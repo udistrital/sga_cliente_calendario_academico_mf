@@ -1,9 +1,7 @@
 import { Component, Inject } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { Proceso } from 'src/app/models/calendario-academico/proceso';
-import { Calendario } from 'src/app/models/calendario-academico/calendario';
 import { PopUpManager } from 'src/app/managers/popUpManager';
 import { EventoService } from 'src/app/services/evento.service';
 
@@ -23,11 +21,11 @@ export class ProcesoCalendarioAcademicoComponent {
 
   constructor(
     public dialogRef: MatDialogRef<ProcesoCalendarioAcademicoComponent>,
-    private builder: FormBuilder,
-    private translate: TranslateService,
-    @Inject(MAT_DIALOG_DATA) private data: any,
-    private eventoService: EventoService,
-    private popUpManager: PopUpManager,
+    private readonly builder: FormBuilder,
+    private readonly translate: TranslateService,
+    @Inject(MAT_DIALOG_DATA) private readonly data: any,
+    private readonly eventoService: EventoService,
+    private readonly popUpManager: PopUpManager,
   ) {
     this.fetchSelectData();
     this.createProcessForm();

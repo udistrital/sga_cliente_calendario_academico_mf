@@ -12,8 +12,8 @@ export class SpinnerUtilCounterInterceptor implements HttpInterceptor {
   private visible = false;
 
   constructor(
-    private spinnerService: SpinnerUtilService,
-    private loadingState: GlobalLoadingStateService,
+    private readonly spinnerService: SpinnerUtilService,
+    private readonly loadingState: GlobalLoadingStateService,
   ) {}
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {

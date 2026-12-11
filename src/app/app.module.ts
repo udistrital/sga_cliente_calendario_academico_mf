@@ -18,10 +18,9 @@ import {MatTabsModule} from '@angular/material/tabs';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { PopUpManager } from './managers/popUpManager';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EdicionActividadesProgramasComponent } from './component/edicion-actividades-programas/edicion-actividades-programas.component';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import { ReactiveFormsModule } from '@angular/forms';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import {MatCardModule} from '@angular/material/card';
@@ -36,8 +35,6 @@ import { AsignarCalendarioProyectoComponent } from './component/asignar-calendar
 import { DefCalendarioAcademicoComponent } from './component/def-calendario-academico/def-calendario-academico.component';
 import { ActividadCalendarioAcademicoComponent } from './component/actividad-calendario-academico/actividad-calendario-academico.component';
 import { ProcesoCalendarioAcademicoComponent } from './component/proceso-calendario-academico/proceso-calendario-academico.component';
-import { CrudPeriodoComponent } from './component/crud-periodo/crud-periodo.component';
-import { DinamicformComponent } from './component/dinamicform/dinamicform.component';
 import { DialogPreviewFileComponent } from './component/dialog-preview-file/dialog-preview-file.component';
 import { DocumentoService } from './services/documento.service';
 import { DetalleCalendarioComponent } from './component/detalle-calendario/detalle-calendario.component';
@@ -71,8 +68,6 @@ export function createTranslateLoader(http: HttpClient) {
 @NgModule({ declarations: [
         CargandoComponent,
         AppComponent,
-        DinamicformComponent,
-        CrudPeriodoComponent,
         DialogPreviewFileComponent,
         DetalleCalendarioComponent,
         CalendarioProyectoComponent,

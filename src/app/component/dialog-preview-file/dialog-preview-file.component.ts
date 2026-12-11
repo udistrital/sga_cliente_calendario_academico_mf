@@ -17,10 +17,10 @@ export class DialogPreviewFileComponent implements OnInit {
   title: string = "";
   constructor(
     public dialogRef: MatDialogRef<DialogPreviewFileComponent>,
-    @Inject(MAT_DIALOG_DATA) private data: any,
-    private sanitizer: DomSanitizer,
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
+    @Inject(MAT_DIALOG_DATA) private readonly data: any,
+    private readonly sanitizer: DomSanitizer,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
   ) { }
 
   ngOnInit() {

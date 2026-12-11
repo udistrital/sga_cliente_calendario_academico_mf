@@ -1,5 +1,4 @@
 import { Component, Input, OnInit, OnChanges, OnDestroy } from '@angular/core';
-import { Location } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 //import { LocalDataSource } from 'ng2-smart-table';
 import { FormGroup } from '@angular/forms';
@@ -53,15 +52,15 @@ export class DetalleCalendarioComponent implements OnInit, OnChanges, OnDestroy 
   programaNombre: string = '';
 
   constructor(
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private SgaCalendarioMidServide: SgaCalendarioMidService,
-    private translate: TranslateService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private dialog: MatDialog,
-    private popUpManager: PopUpManager,
-    private newNuxeoService: NewNuxeoService,
-    private calendarioActualizacionService: CalendarioActualizacionService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly SgaCalendarioMidServide: SgaCalendarioMidService,
+    private readonly translate: TranslateService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly dialog: MatDialog,
+    private readonly popUpManager: PopUpManager,
+    private readonly newNuxeoService: NewNuxeoService,
+    private readonly calendarioActualizacionService: CalendarioActualizacionService,
   ) {
     this.createActivitiesTable();
     this.calendarioActualizacionService.actualizacion$

@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 @Injectable()
 export class CustomPaginatorIntl extends MatPaginatorIntl {
-  constructor(private translate: TranslateService) {
+  constructor(private readonly translate: TranslateService) {
     super();
     this.getAndInitTranslations();
     this.translate.onLangChange.subscribe(() => {

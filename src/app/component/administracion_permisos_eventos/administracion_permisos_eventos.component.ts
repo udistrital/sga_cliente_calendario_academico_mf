@@ -47,11 +47,11 @@ export class AdministracionPermisosEventosComponent implements OnInit {
   puedeGestionarPerfiles = false;
 
   constructor(
-    private eventoService: EventoService,
-    private configuracionService: ConfiguracionService,
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
-    private permisosService: PermisosService
+    private readonly eventoService: EventoService,
+    private readonly configuracionService: ConfiguracionService,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
+    private readonly permisosService: PermisosService
   ) {}
 
   ngOnInit(): void {

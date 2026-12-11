@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { TranslateService, LangChangeEvent } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ProyectoAcademicoService } from '../../services/proyecto_academico.service'
 import { Calendario } from 'src/app/models/calendario-academico/calendario';
@@ -46,16 +46,16 @@ export class ListCalendarioAcademicoComponent implements OnInit {
   puedeAsignarProgramas = false;
 
   constructor(
-    private translate: TranslateService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private proyectoService: ProyectoAcademicoService,
-    private dialog: MatDialog,
-    private popUpManager: PopUpManager,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private eventoService: EventoService,
-    private calendarioActualizacionService: CalendarioActualizacionService,
-    private permisosService: PermisosService
+    private readonly translate: TranslateService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+    private readonly proyectoService: ProyectoAcademicoService,
+    private readonly dialog: MatDialog,
+    private readonly popUpManager: PopUpManager,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly eventoService: EventoService,
+    private readonly calendarioActualizacionService: CalendarioActualizacionService,
+    private readonly permisosService: PermisosService
   ) { }
   recargarDespuesClon(newItem: any) {
     this.calendarForEditId = newItem;

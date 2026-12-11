@@ -6,7 +6,7 @@ import { RequestManager } from '../managers/requestManager';
 )
 export class SgaAdmisionesMidService {
 
-    constructor(private requestManager: RequestManager) {
+    constructor(private readonly requestManager: RequestManager) {
         this.requestManager.setPath('ADMISIONES_MID_SERVICE');
     }
     get(endpoint: string) {
