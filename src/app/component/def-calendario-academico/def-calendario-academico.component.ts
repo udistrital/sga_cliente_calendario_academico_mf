@@ -8,7 +8,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { TranslateService, LangChangeEvent } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 //import { LocalDataSource } from 'ng2-smart-table';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import {
@@ -19,7 +19,6 @@ import {
 } from '@angular/forms';
 import { ProcesoCalendarioAcademicoComponent } from '../proceso-calendario-academico/proceso-calendario-academico.component';
 import { ActividadCalendarioAcademicoComponent } from '../actividad-calendario-academico/actividad-calendario-academico.component';
-import { CrudPeriodoComponent } from '../crud-periodo/crud-periodo.component';
 import { Proceso } from 'src/app/models/calendario-academico/proceso';
 import { Actividad } from 'src/app/models/calendario-academico/actividad';
 import { Calendario } from 'src/app/models/calendario-academico/calendario';
@@ -37,7 +36,7 @@ import { NewNuxeoService } from 'src/app/services/new_nuxeo.service';
 import { PopUpManager } from 'src/app/managers/popUpManager';
 import { ProyectoAcademicoService } from 'src/app/services/proyecto_academico.service';
 import { EdicionActividadesProgramasComponent } from '../edicion-actividades-programas/edicion-actividades-programas.component';
-import { MatTable, MatTableDataSource } from '@angular/material/table';
+import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { SgaCalendarioMidService } from 'src/app/services/sga_calendario_mid.service';
@@ -141,19 +140,19 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
   private loadCalendarVersion = 0;
 
   constructor(
-    private sanitization: DomSanitizer,
-    private translate: TranslateService,
-    private builder: FormBuilder,
-    private dialog: MatDialog,
-    private parametrosService: ParametrosService,
-    //private nuxeoService: NuxeoService,
-    private documentoService: DocumentoService,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private eventoService: EventoService,
-    private proyectoService: ProyectoAcademicoService,
-    private popUpManager: PopUpManager,
-    private newNuxeoService: NewNuxeoService,
-    private calendarioActualizacionService: CalendarioActualizacionService
+    private readonly sanitization: DomSanitizer,
+    private readonly translate: TranslateService,
+    private readonly builder: FormBuilder,
+    private readonly dialog: MatDialog,
+    private readonly parametrosService: ParametrosService,
+    //private readonly nuxeoService: NuxeoService,
+    private readonly documentoService: DocumentoService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly eventoService: EventoService,
+    private readonly proyectoService: ProyectoAcademicoService,
+    private readonly popUpManager: PopUpManager,
+    private readonly newNuxeoService: NewNuxeoService,
+    private readonly calendarioActualizacionService: CalendarioActualizacionService
   ) {
     this.calendarActivity = new ActividadHija();
     this.calendarioEvento = new CalendarioEvento();
@@ -880,6 +879,66 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
     this.dialog.open(EdicionActividadesProgramasComponent, activityConfig);
   }
 
+  private validarYRegistrarCalendario() {
+    this.eventoService.get('calendario?query=Activo:true').subscribe(
+      (response: Calendario[]) => {
+        const calendarExists = response.some(
+          (calendar) =>
+            this.calendar.Nivel === calendar.Nivel &&
+            this.calendar.PeriodoId === calendar.PeriodoId
+        );
+        if (calendarExists) {
+          this.popUpManager.showErrorAlert(
+            this.translate.instant('calendario.calendario_existe')
+          );
+          return;
+        }
+        this.uploadResolutionFile(this.fileResolucion)
+          .then((fileID: any) => this.registrarCalendario(fileID))
+          .catch(() => {
+            this.popUpManager.showErrorToast(
+              this.translate.instant('ERROR.error_subir_documento')
+            );
+          });
+      },
+      () => {
+        this.popUpManager.showErrorToast(
+          this.translate.instant('ERROR.general')
+        );
+      }
+    );
+  }
+
+  private registrarCalendario(fileID: any) {
+    this.calendar.DocumentoId = fileID;
+    this.calendar.DependenciaId = '{"proyectos":[]}';
+    this.calendar.Activo = true;
+    this.calendar.Nombre = 'Calendario Académico ';
+    this.calendar.Nombre += this.periodos.filter(
+      (periodo: any) => periodo.Id === this.calendar.PeriodoId
+    )[0].Nombre;
+    this.calendar.Nombre +=
+      ' ' +
+      this.niveles.filter((nivel: any) => nivel.Id === this.calendar.Nivel)[0]
+        .Nombre;
+
+    this.eventoService.post('calendario', this.calendar).subscribe(
+      (response: any) => {
+        this.calendar.calendarioId = response['Id'];
+        this.createdCalendar = true;
+        this.popUpManager.showSuccessAlert(
+          this.translate.instant('calendario.calendario_exito')
+        );
+        this.newCalendar.emit();
+      },
+      () => {
+        this.popUpManager.showErrorToast(
+          this.translate.instant('calendario.error_registro_calendario')
+        );
+      }
+    );
+  }
+
   createCalendar(event: any) {
     event.preventDefault();
     if (this.calendarForNew === false) {
@@ -892,71 +951,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
           if (ok.value) {
             if (this.fileResolucion) {
               this.calendar = this.calendarForm.value;
-              this.eventoService.get('calendario?query=Activo:true').subscribe(
-                (response: Calendario[]) => {
-                  let calendarExists = false;
-                  response.forEach((calendar) => {
-                    calendarExists =
-                      calendarExists ||
-                      (this.calendar.Nivel === calendar.Nivel &&
-                        this.calendar.PeriodoId === calendar.PeriodoId);
-                  });
-                  if (calendarExists) {
-                    this.popUpManager.showErrorAlert(
-                      this.translate.instant('calendario.calendario_existe')
-                    );
-                  } else {
-                    this.uploadResolutionFile(this.fileResolucion)
-                      .then((fileID: any) => {
-                        this.calendar.DocumentoId = fileID;
-                        this.calendar.DependenciaId = '{"proyectos":[]}';
-                        this.calendar.Activo = true;
-                        this.calendar.Nombre = 'Calendario Académico ';
-                        this.calendar.Nombre += this.periodos.filter(
-                          (periodo: any) =>
-                            periodo.Id === this.calendar.PeriodoId
-                        )[0].Nombre;
-                        this.calendar.Nombre +=
-                          ' ' +
-                          this.niveles.filter(
-                            (nivel: any) => nivel.Id === this.calendar.Nivel
-                          )[0].Nombre;
-
-                        this.eventoService
-                          .post('calendario', this.calendar)
-                          .subscribe(
-                            (response: any) => {
-                              this.calendar.calendarioId = response['Id'];
-                              this.createdCalendar = true;
-                              this.popUpManager.showSuccessAlert(
-                                this.translate.instant(
-                                  'calendario.calendario_exito'
-                                )
-                              );
-                              this.newCalendar.emit();
-                            },
-                            (error) => {
-                              this.popUpManager.showErrorToast(
-                                this.translate.instant(
-                                  'calendario.error_registro_calendario'
-                                )
-                              );
-                            }
-                          );
-                      })
-                      .catch((error) => {
-                        this.popUpManager.showErrorToast(
-                          this.translate.instant('ERROR.error_subir_documento')
-                        );
-                      });
-                  }
-                },
-                (error: any) => {
-                  this.popUpManager.showErrorToast(
-                    this.translate.instant('ERROR.general')
-                  );
-                }
-              );
+              this.validarYRegistrarCalendario();
             } else {
               this.popUpManager.showErrorToast(
                 this.translate.instant('ERROR.no_documento')
@@ -1081,19 +1076,6 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
     });
   }
 
-  addPeriod() {
-    const periodConfig = new MatDialogConfig();
-    periodConfig.width = '800px';
-    periodConfig.height = '400px';
-    periodConfig.maxWidth = '94vw';
-    periodConfig.maxHeight = '90vh';
-    periodConfig.panelClass = 'sga-modal-panel';
-    const newPeriod = this.dialog.open(CrudPeriodoComponent, periodConfig);
-    newPeriod.afterClosed().subscribe(() => {
-      this.loadSelects();
-    });
-  }
-
   addProcess(event: any) {
     const processConfig = new MatDialogConfig();
     processConfig.width = '800px';
@@ -1117,7 +1099,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
           return;
         }
         this.sgaCalendarioMidService.post('calendario-academico/proceso', process).subscribe(
-          async (response: any) => {
+          (response: any) => {
             process.procesoId = response.Data['Id'];
             process.Activo = response.Data['Activo'];
             process.actividades = new MatTableDataSource<Actividad>();
@@ -1126,10 +1108,10 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
             this.addActivity(null, process);
             //this.processTable.load(this.processes);
 
-            await this.popUpManager.showSuccessAlert(
+            this.popUpManager.showSuccessAlert(
               this.translate.instant('calendario.proceso_exito')
             );
-            await this.popUpManager.showAlert(
+            this.popUpManager.showAlert(
               this.translate.instant('calendario.tooltip_crear_actividad'),
               this.translate.instant('calendario.crear_actividad_proceso')
             );
@@ -1242,35 +1224,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
           Actividad: actividadPayload,
           responsable: activity.responsable,
         };
-        const registrarActividad = () => {
-          this.sgaCalendarioMidService
-            .post('actividad-calendario', payload)
-            .subscribe(
-              (response: any) => {
-                let actividad: Actividad = new Actividad();
-                actividad = payload.Actividad;
-                actividad.actividadId = response.Data['Id'];
-                actividad.NumeroOcurrencia = response.Data['NumeroOcurrencia'];
-                actividad.responsables = activity.responsable;
-                actividad.FechaInicio = this.formatDateTimeLocal(actividad.FechaInicio);
-                actividad.FechaFin = this.formatDateTimeLocal(actividad.FechaFin);
-                this.processes
-                  .filter(
-                    (proc: Proceso) => proc.procesoId === process.procesoId
-                  )[0]
-                  .actividades.data.push(actividad);
-                this.popUpManager.showSuccessAlert(
-                  this.translate.instant('calendario.actividad_exito')
-                );
-                this.loadCalendar();
-              },
-              (error: any) => {
-                this.popUpManager.showErrorToast(
-                  this.errorMessage(error, 'calendario.error_registro_actividad')
-                );
-              }
-            );
-        };
+        const registrarActividad = () => this.registrarActividad(payload, process);
         if (activity.repetible === true) {
           registrarActividad();
           return;
@@ -1298,6 +1252,33 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
       }
     });
     //this.processTable.load(this.processes);
+  }
+
+  private registrarActividad(payload: any, process: Proceso) {
+    this.sgaCalendarioMidService
+      .post('actividad-calendario', payload)
+      .subscribe(
+        (response: any) => {
+          const actividad: Actividad = payload.Actividad;
+          actividad.actividadId = response.Data['Id'];
+          actividad.NumeroOcurrencia = response.Data['NumeroOcurrencia'];
+          actividad.responsables = payload.responsable;
+          actividad.FechaInicio = this.formatDateTimeLocal(actividad.FechaInicio);
+          actividad.FechaFin = this.formatDateTimeLocal(actividad.FechaFin);
+          this.processes
+            .filter((proc: Proceso) => proc.procesoId === process.procesoId)[0]
+            .actividades.data.push(actividad);
+          this.popUpManager.showSuccessAlert(
+            this.translate.instant('calendario.actividad_exito')
+          );
+          this.loadCalendar();
+        },
+        (error: any) => {
+          this.popUpManager.showErrorToast(
+            this.errorMessage(error, 'calendario.error_registro_actividad')
+          );
+        }
+      );
   }
 
   editActivity(event: any, process: Proceso) {
@@ -1468,7 +1449,7 @@ export class DefCalendarioAcademicoComponent implements OnChanges, OnDestroy {
 
   extendCalendar(event: any) {
     event.preventDefault();
-    var files = [this.fileResolucionExt];
+    const files = [this.fileResolucionExt];
     this.popUpManager
       .showConfirmAlert(
         this.translate.instant('calendario.seguro_extension'),

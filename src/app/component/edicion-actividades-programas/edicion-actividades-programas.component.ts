@@ -1,7 +1,7 @@
 import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { PopUpManager } from '../../managers/popUpManager';
 import * as moment from 'moment';
@@ -56,12 +56,12 @@ export class EdicionActividadesProgramasComponent implements OnInit {
   programasOriginales: number[] = [];
 
   constructor(
-    private filtrosAlcanceService: CalendarioFiltrosAlcanceService,
-    private popUpManager: PopUpManager,
-    private builder: FormBuilder,
-    private translate: TranslateService,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private configuracionService: ConfiguracionService,
+    private readonly filtrosAlcanceService: CalendarioFiltrosAlcanceService,
+    private readonly popUpManager: PopUpManager,
+    private readonly builder: FormBuilder,
+    private readonly translate: TranslateService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly configuracionService: ConfiguracionService,
     public dialogRef: MatDialogRef<EdicionActividadesProgramasComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
   ) {

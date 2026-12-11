@@ -12,8 +12,8 @@ import { getCookie } from 'src/utils/cookie';
 export class AuthGuard implements CanActivate {
 
   constructor(
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> {

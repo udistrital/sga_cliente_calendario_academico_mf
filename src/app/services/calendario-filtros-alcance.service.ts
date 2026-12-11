@@ -34,16 +34,16 @@ export class CalendarioFiltrosAlcanceService {
   private readonly rolesSecretario = ['SECRETARIA_ACADEMICA', 'SECRETARIO_ACADEMICO'];
 
   private programasPermitidos: CalendarioProgramaOption[] = [];
-  private facultadesCache = new Map<number, Promise<CalendarioFiltroOption>>();
+  private readonly facultadesCache = new Map<number, Promise<CalendarioFiltroOption>>();
 
   constructor(
-    private authService: ImplicitAutenticationService,
-    private userService: UserService,
-    private parametrosService: ParametrosService,
-    private proyectoAcademicoService: ProyectoAcademicoService,
-    private sgaAdmisionesMidService: SgaAdmisionesMidService,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private oikosService: OikosService
+    private readonly authService: ImplicitAutenticationService,
+    private readonly userService: UserService,
+    private readonly parametrosService: ParametrosService,
+    private readonly proyectoAcademicoService: ProyectoAcademicoService,
+    private readonly sgaAdmisionesMidService: SgaAdmisionesMidService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly oikosService: OikosService
   ) {}
 
   async cargarAlcance(): Promise<CalendarioFiltrosAlcance> {

@@ -42,13 +42,13 @@ export class ActividadCalendarioAcademicoComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<ActividadCalendarioAcademicoComponent>,
-    private builder: FormBuilder,
-    private parametrosService: ParametrosService,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private eventoService: EventoService,
-    private configuracionService: ConfiguracionService,
-    private translate: TranslateService,
-    private popUpManager: PopUpManager,
+    private readonly builder: FormBuilder,
+    private readonly parametrosService: ParametrosService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly eventoService: EventoService,
+    private readonly configuracionService: ConfiguracionService,
+    private readonly translate: TranslateService,
+    private readonly popUpManager: PopUpManager,
     @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.processName = this.resolveProcessName();
@@ -213,7 +213,7 @@ export class ActividadCalendarioAcademicoComponent implements OnInit {
       const observables = periodo.map(p => this.parametrosService.get(`periodo/${p}`));
       forkJoin(observables).subscribe((responses: any[]) => {
         const periodos = responses.map(res => res['Data']['Nombre']);
-        periodos.sort();
+        periodos.sort((a: string, b: string) => a.localeCompare(b));
         this.period = periodos.join(', ');
       });
 

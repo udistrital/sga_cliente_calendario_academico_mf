@@ -58,12 +58,12 @@ export class GestionExtensionesActividadComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<GestionExtensionesActividadComponent>,
-    private builder: FormBuilder,
+    private readonly builder: FormBuilder,
     public sgaCalendarioMidService: SgaCalendarioMidService,
-    private newNuxeoService: NewNuxeoService,
-    private translate: TranslateService,
+    private readonly newNuxeoService: NewNuxeoService,
+    private readonly translate: TranslateService,
     public popUpManager: PopUpManager,
-    private calendarioActualizacionService: CalendarioActualizacionService,
+    private readonly calendarioActualizacionService: CalendarioActualizacionService,
     @Inject(MAT_DIALOG_DATA) public data: GestionExtensionesActividadData,
   ) {}
 

@@ -4,7 +4,6 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { ImplicitAutenticationService } from './implicit_autentication.service';
 import { AnyService } from './any.service';
-import { encrypt } from '../../utils/util-encrypt';
 
 const path = environment.TERCEROS_SERVICE;
 
@@ -13,91 +12,78 @@ const path = environment.TERCEROS_SERVICE;
 })
 export class UserService {
 
-  private user$ = new Subject<[object]>();
-  private userSubject = new BehaviorSubject(null);
+  private readonly user$ = new Subject<[object]>();
+  private readonly userSubject = new BehaviorSubject(null);
   public tercero$ = this.userSubject.asObservable();
   public user: any;
   private personaId: number | null = null;
 
-  constructor(private anyService: AnyService, private autenticationService: ImplicitAutenticationService) {
+  constructor(private readonly anyService: AnyService, private readonly autenticationService: ImplicitAutenticationService) {
     if (window.localStorage.getItem('id_token') !== null && window.localStorage.getItem('id_token') !== undefined) {
-      /* const id_token = window.localStorage.getItem('id_token').split('.');
-      const payload = JSON.parse(atob(id_token[1])); */
-      let DocIdentificacion: string | null = null;
-      let CorreoUsuario = null;
-      let UsuarioWSO2 = null;
-
-      this.autenticationService.getDocument().then(async (document: any) => {
-        if (document) {
-          DocIdentificacion = document;
-        }
-        let payload = this.autenticationService.getPayload();
-        UsuarioWSO2 = payload.sub? payload.sub : null;
-        CorreoUsuario = payload.email ? payload.email : null;
-
-        let foundId: boolean = false;
-
-        if (DocIdentificacion) {
-          await this.findByDocument(DocIdentificacion, UsuarioWSO2, CorreoUsuario).then(found => foundId = true).catch(e => foundId = false);
-        }
-
-        if (UsuarioWSO2 && !foundId) {
-          await this.findByUserEmail(UsuarioWSO2).then(found => foundId = true).catch(e => foundId = false);
-        }
-
-        if (CorreoUsuario && !foundId) {
-          await this.findByUserEmail(CorreoUsuario).then(found => foundId = true).catch(e => foundId = false);
-        }
-
-        if (!foundId) {
-          // this.guardarPersonaId(0);
-        }
-
-      });
+      this.cargarUsuario();
     }
+  }
+
+  private cargarUsuario() {
+    let DocIdentificacion: string | null = null;
+    let CorreoUsuario = null;
+    let UsuarioWSO2 = null;
+
+    this.autenticationService.getDocument().then(async (document: any) => {
+      if (document) {
+        DocIdentificacion = document;
+      }
+      let payload = this.autenticationService.getPayload();
+      UsuarioWSO2 = payload.sub? payload.sub : null;
+      CorreoUsuario = payload.email ? payload.email : null;
+
+      let foundId: boolean = false;
+
+      if (DocIdentificacion) {
+        await this.findByDocument(DocIdentificacion, UsuarioWSO2, CorreoUsuario).then(found => foundId = true).catch(e => foundId = false);
+      }
+
+      if (UsuarioWSO2 && !foundId) {
+        await this.findByUserEmail(UsuarioWSO2).then(found => foundId = true).catch(e => foundId = false);
+      }
+
+      if (CorreoUsuario && !foundId) {
+        await this.findByUserEmail(CorreoUsuario).then(found => foundId = true).catch(e => foundId = false);
+      }
+
+      if (!foundId) {
+        // this.guardarPersonaId(0);
+      }
+
+    });
+  }
+
+  private seleccionarTercero(res: any[], Usuario: any, Correo: any) {
+    if (res.length > 1) {
+      const coincidencia =
+        res.find((item: any) => item.TerceroId.UsuarioWSO2 == Usuario) ??
+        res.find((item: any) => item.TerceroId.UsuarioWSO2 == Correo);
+      if (coincidencia) {
+        return coincidencia.TerceroId;
+      }
+    }
+    return res[0].TerceroId;
   }
 
   private findByDocument(DocIdentificacion:any, Usuario:any, Correo:any){
     return new Promise<boolean>((resolve, reject) => {
      this.anyService.get(path, 'datos_identificacion?query=Activo:true,Numero:' + DocIdentificacion + '&sortby=FechaCreacion&order=desc')
       .subscribe((res: any) => {
-        if (res !== null) {
-          if (res.length > 1) {
-            let tercero = null;
-            for (let i = 0; i < res.length; i++) {
-              if (res[i].TerceroId.UsuarioWSO2 == Usuario){
-                tercero = res[i].TerceroId;
-                break;
-              }
-            }
-            if(tercero == null){
-              for (let i = 0; i < res.length; i++) {
-                if (res[i].TerceroId.UsuarioWSO2 == Correo){
-                  tercero = res[i].TerceroId;
-                  break;
-                }
-              } 
-            }
-            if(tercero != null) {
-              this.user = tercero;
-            } else {
-              this.user = res[0].TerceroId;
-            }
-          } else {
-            this.user = res[0].TerceroId;
-          }
-          
-          this.user['Documento'] = DocIdentificacion;
-          if (Object.keys(this.user).length !== 0) {
-            this.user$.next(this.user);
-            this.userSubject.next(this.user);              // window.localStorage.setItem('ente', res[0].Ente);
-            // this.guardarPersonaId(this.user.Id);
-            resolve(true);
-          } else {
-            //this.user$.next(this.user);
-            // this.guardarPersonaId(0);
-            reject(false);
-          }
+        if (res === null) {
+          reject(false);
+          return;
+        }
+        this.user = this.seleccionarTercero(res, Usuario, Correo);
+        this.user['Documento'] = DocIdentificacion;
+        if (Object.keys(this.user).length !== 0) {
+          this.user$.next(this.user);
+          this.userSubject.next(this.user);
+          resolve(true);
         } else {
           reject(false);
         }

@@ -9,7 +9,7 @@ export class PermisosService {
 
   private permisos?: Promise<Set<string>>;
 
-  constructor(private configuracionService: ConfiguracionService) { }
+  constructor(private readonly configuracionService: ConfiguracionService) { }
 
   async tienePermiso(nombreOpcion: string): Promise<boolean> {
     const permisos = await this.obtenerPermisos();

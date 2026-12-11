@@ -4,7 +4,6 @@ import { Documento } from '../models/documento/documento';
 import { Subject } from 'rxjs';
 import { DocumentoService } from './documento.service';
 import { AnyService } from './any.service';
-import { mergeMap } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
 import { HttpEventType } from '@angular/common/http';
 
@@ -16,7 +15,7 @@ export class NewNuxeoService {
 
     private documentsList: any[] = [];
 
-    private mimeTypes:any = {
+    private readonly mimeTypes: any = {
         "image/jpeg": ".jpg",
         "image/png": ".png",
         "image/gif": ".gif",
@@ -40,9 +39,9 @@ export class NewNuxeoService {
       
 
     constructor(
-        private anyService: AnyService,
-        private sanitization: DomSanitizer,
-        private documentService: DocumentoService,
+        private readonly anyService: AnyService,
+        private readonly sanitization: DomSanitizer,
+        private readonly documentService: DocumentoService,
     ) {
 
     }
