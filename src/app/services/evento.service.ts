@@ -5,7 +5,7 @@ import { RequestManager } from '../managers/requestManager';
 @Injectable()
 export class EventoService {
 
-    constructor(private requestManager: RequestManager) {
+    constructor(private readonly requestManager: RequestManager) {
         this.requestManager.setPath('EVENTO_SERVICE');
     }
 

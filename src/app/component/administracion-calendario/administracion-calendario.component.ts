@@ -8,7 +8,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Proceso } from 'src/app/models/calendario-academico/proceso';
 import { Actividad } from 'src/app/models/calendario-academico/actividad';
 import { ProyectoAcademicoInstitucion } from '../../models/proyecto_academico/proyecto_academico_institucion';
-import { NivelFormacion } from 'src/app/models/proyecto_academico/nivel_formacion';
 import { UserService } from '../../services/users.service';
 import { ProyectoAcademicoService } from 'src/app/services/proyecto_academico.service';
 import { SgaCalendarioMidService } from 'src/app/services/sga_calendario_mid.service';
@@ -97,21 +96,21 @@ export class AdministracionCalendarioComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   constructor(
-    private translate: TranslateService,
-    private dialog: MatDialog,
-    private popUpManager: PopUpManager,
-    private userService: UserService,
-    private projectService: ProyectoAcademicoService,
-    private sgaAdmisionesMidService: SgaAdmisionesMidService,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private eventoService: EventoService,
-    private autenticationService: ImplicitAutenticationService,
-    private configuracionService: ConfiguracionService,
-    private filtrosAlcanceService: CalendarioFiltrosAlcanceService,
-    private parametrosService: ParametrosService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private calendarioActualizacionService: CalendarioActualizacionService
+    private readonly translate: TranslateService,
+    private readonly dialog: MatDialog,
+    private readonly popUpManager: PopUpManager,
+    private readonly userService: UserService,
+    private readonly projectService: ProyectoAcademicoService,
+    private readonly sgaAdmisionesMidService: SgaAdmisionesMidService,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly eventoService: EventoService,
+    private readonly autenticationService: ImplicitAutenticationService,
+    private readonly configuracionService: ConfiguracionService,
+    private readonly filtrosAlcanceService: CalendarioFiltrosAlcanceService,
+    private readonly parametrosService: ParametrosService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+    private readonly calendarioActualizacionService: CalendarioActualizacionService
   ) {
     this.createProcessTable();
     this.createActivitiesTable();
@@ -475,6 +474,34 @@ export class AdministracionCalendarioComponent implements OnInit, OnDestroy {
     });
   }
 
+  private proyectosDelTercero(): Promise<number[]> {
+    return new Promise((resolve, reject) => {
+      this.sgaAdmisionesMidService
+        .get('admision/dependencia_vinculacion_tercero/' + this.userId)
+        .subscribe(
+          (respDependencia: any) => {
+            const dependencias = <number[]>respDependencia.Data.DependenciaId;
+            this.projectService
+              .get('proyecto_academico_institucion?query=Activo:true&limit=0')
+              .subscribe(
+                (proyectos: any) => resolve(this.idsProyectosDeDependencias(dependencias, proyectos)),
+                () => reject(null)
+              );
+          },
+          () => reject(null)
+        );
+    });
+  }
+
+  private idsProyectosDeDependencias(dependencias: number[], proyectos: any[]): number[] {
+    return dependencias
+      .map((depCode: number) => {
+        const proyecto = proyectos.find((p: any) => p.DependenciaId === depCode);
+        return proyecto ? proyecto.Id : null;
+      })
+      .filter((id: number | null) => id !== null);
+  }
+
   getProgramaIdByUser() {
     return new Promise(async (resolve, reject) => {
       try {
@@ -483,36 +510,15 @@ export class AdministracionCalendarioComponent implements OnInit, OnDestroy {
         console.error('Error al obtener el id del usuario', error);
         reject(null);
       }
-      this.sgaAdmisionesMidService
-        .get('admision/dependencia_vinculacion_tercero/' + this.userId)
-        .subscribe(
-          (respDependencia: any) => {
-            const dependencias = <number[]>(
-              respDependencia.Data.DependenciaId
-            );
-            this.projectService
-              .get('proyecto_academico_institucion?query=Activo:true&limit=0')
-              .subscribe(
-                (response: any) => {
-                  const ids = dependencias.map((depCode: number) => {
-                    const proyecto = response.find((p: any) => p.DependenciaId === depCode);
-                    return proyecto ? proyecto.Id : null;
-                  }).filter((id: number | null) => id !== null);
-                  if (ids.length === 1) {
-                    resolve(ids[0]);
-                  } else {
-                    reject(ids);
-                  }
-                },
-                (error: any) => {
-                  reject(null);
-                }
-              );
-          },
-          (error: any) => {
-            reject(null);
+      this.proyectosDelTercero()
+        .then((ids: number[]) => {
+          if (ids.length === 1) {
+            resolve(ids[0]);
+          } else {
+            reject(ids);
           }
-        );
+        })
+        .catch(() => reject(null));
     });
   }
 
@@ -520,36 +526,15 @@ export class AdministracionCalendarioComponent implements OnInit, OnDestroy {
     return new Promise(async (resolve, reject) => {
       try {
         this.userId = await this.userService.getPersonaId();
-        this.sgaAdmisionesMidService
-          .get('admision/dependencia_vinculacion_tercero/' + this.userId)
-          .subscribe(
-            (respDependencia: any) => {
-              const dependenciasCodigo = <number[]>(
-                respDependencia.Data.DependenciaId
-              );
-              this.projectService
-                .get('proyecto_academico_institucion?query=Activo:true&limit=0')
-                .subscribe(
-                  (response: any) => {
-                    const ids = dependenciasCodigo.map((depCode: number) => {
-                      const proyecto = response.find((p: any) => p.DependenciaId === depCode);
-                      return proyecto ? proyecto.Id : null;
-                    }).filter((id: number | null) => id !== null);
-                    if (ids.length >= 1) {
-                      resolve(ids);
-                    } else {
-                      reject(null);
-                    }
-                  },
-                  (error: any) => {
-                    reject(null);
-                  }
-                );
-            },
-            (error: any) => {
+        this.proyectosDelTercero()
+          .then((ids: number[]) => {
+            if (ids.length >= 1) {
+              resolve(ids);
+            } else {
               reject(null);
             }
-          );
+          })
+          .catch(() => reject(null));
       } catch (error) {
         console.error('Error al obtener las dependencias por tercero', error);
         reject(null);
@@ -1038,6 +1023,27 @@ export class AdministracionCalendarioComponent implements OnInit, OnDestroy {
       });
   }
 
+  private perfilesGestionDeRoles(perfiles: any, roles: string[]): Set<number> {
+    const rolesNormalizados = new Set(
+      roles.map((role: string) => this.normalizarTextoPermiso(role))
+    );
+    return new Set(
+      this.normalizarListaRespuesta(perfiles)
+        .filter((perfil: any) =>
+          rolesNormalizados.has(
+            this.normalizarTextoPermiso(perfil?.Nombre || perfil?.nombre || '')
+          ) ||
+          rolesNormalizados.has(
+            this.normalizarTextoPermiso(
+              perfil?.CodigoAbreviacion || perfil?.codigo_abreviacion || ''
+            )
+          )
+        )
+        .map((perfil: any) => this.obtenerIdRespuesta(perfil))
+        .filter((id: number) => id > 0)
+    );
+  }
+
   cargarPermisosGestionEventos(roles: string[]): Promise<void> {
     return new Promise((resolve) => {
       this.configuracionService
@@ -1054,24 +1060,7 @@ export class AdministracionCalendarioComponent implements OnInit, OnDestroy {
               .get('perfil/?query=Aplicacion.Id:' + aplicacionId + '&limit=0')
               .subscribe({
                 next: (perfiles: any) => {
-                  const rolesNormalizados = new Set(
-                    roles.map((role: string) => this.normalizarTextoPermiso(role))
-                  );
-                  this.perfilesUsuarioGestion = new Set(
-                    this.normalizarListaRespuesta(perfiles)
-                      .filter((perfil: any) =>
-                        rolesNormalizados.has(
-                          this.normalizarTextoPermiso(perfil?.Nombre || perfil?.nombre || '')
-                        ) ||
-                        rolesNormalizados.has(
-                          this.normalizarTextoPermiso(
-                            perfil?.CodigoAbreviacion || perfil?.codigo_abreviacion || ''
-                          )
-                        )
-                      )
-                      .map((perfil: any) => this.obtenerIdRespuesta(perfil))
-                      .filter((id: number) => id > 0)
-                  );
+                  this.perfilesUsuarioGestion = this.perfilesGestionDeRoles(perfiles, roles);
                   this.cargarEventosCatalogoPermitidos()
                     .then(resolve)
                     .catch(() => resolve());

@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
   }
  
   constructor(
-    private translate: TranslateService
+    private readonly translate: TranslateService
   ) {}
  
   validateLang() {

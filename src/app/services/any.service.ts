@@ -1,17 +1,15 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { throwError } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnyService {
-  private httpOptions: any;
+  private readonly httpOptions: any;
 
-  constructor(private http: HttpClient) {
+  constructor(private readonly http: HttpClient) {
     const access_token = window.localStorage.getItem('access_token');
     if (access_token !== null) {
       this.httpOptions = {

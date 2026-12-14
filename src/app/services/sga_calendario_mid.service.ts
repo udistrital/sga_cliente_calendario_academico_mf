@@ -7,7 +7,7 @@ import { UserService } from './users.service';
 @Injectable()
 export class SgaCalendarioMidService {
 
-    constructor(private requestManager: RequestManager, private userService: UserService) {
+    constructor(private readonly requestManager: RequestManager, private readonly userService: UserService) {
         this.requestManager.setPath('CALENDARIO_MID_SERVICE');
     }
 

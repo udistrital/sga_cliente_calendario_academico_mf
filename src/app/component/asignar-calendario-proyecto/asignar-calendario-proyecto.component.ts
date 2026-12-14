@@ -21,10 +21,10 @@ export class AsignarCalendarioProyectoComponent implements OnInit {
   filtroProgramas = '';
   idsIniciales = new Set<number>();
   constructor(
-    private projectService: ProyectoAcademicoService,
-    private filtrosAlcanceService: CalendarioFiltrosAlcanceService,
-    private popUpManager: PopUpManager,
-    private translate: TranslateService,
+    private readonly projectService: ProyectoAcademicoService,
+    private readonly filtrosAlcanceService: CalendarioFiltrosAlcanceService,
+    private readonly popUpManager: PopUpManager,
+    private readonly translate: TranslateService,
     public dialogRef: MatDialogRef<AsignarCalendarioProyectoComponent>,
     @Inject(MAT_DIALOG_DATA) public dat: any,
   ) {

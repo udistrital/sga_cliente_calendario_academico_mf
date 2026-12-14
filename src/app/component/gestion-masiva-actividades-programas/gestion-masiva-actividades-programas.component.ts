@@ -41,12 +41,12 @@ export class GestionMasivaActividadesProgramasComponent implements OnInit {
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: any,
-    private dialogRef: MatDialogRef<GestionMasivaActividadesProgramasComponent>,
-    private translate: TranslateService,
-    private popUpManager: PopUpManager,
-    private sgaCalendarioMidService: SgaCalendarioMidService,
-    private calendarioActualizacionService: CalendarioActualizacionService,
-    private filtrosAlcanceService: CalendarioFiltrosAlcanceService,
+    private readonly dialogRef: MatDialogRef<GestionMasivaActividadesProgramasComponent>,
+    private readonly translate: TranslateService,
+    private readonly popUpManager: PopUpManager,
+    private readonly sgaCalendarioMidService: SgaCalendarioMidService,
+    private readonly calendarioActualizacionService: CalendarioActualizacionService,
+    private readonly filtrosAlcanceService: CalendarioFiltrosAlcanceService,
   ) { }
 
   ngOnInit() {

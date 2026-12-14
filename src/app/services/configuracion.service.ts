@@ -6,7 +6,7 @@ import { RequestManager } from '../managers/requestManager';
   providedIn: 'root',
 })
 export class ConfiguracionService {
-  constructor(private requestManager: RequestManager) {}
+  constructor(private readonly requestManager: RequestManager) {}
 
   get(endpoint: string): Observable<any> {
     this.requestManager.setPath('CONFIGURACION_SERVICE');

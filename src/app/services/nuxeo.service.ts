@@ -26,8 +26,8 @@
 //     private updateDoc: object
 
 //     constructor(
-//         private documentService: DocumentoService,
-//         private sanitization: DomSanitizer,
+//         private readonly documentService: DocumentoService,
+//         private readonly sanitization: DomSanitizer,
 //     ) {
 //         this.documentos = {};
 //         this.blobDocument = {};

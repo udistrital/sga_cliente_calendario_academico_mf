@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
-import { HttpErrorResponse } from '@angular/common/http';
-import { throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { HttpHeaders } from '@angular/common/http';
 import { RequestManager } from '../managers/requestManager';
 
 const httpOptions = {
@@ -15,7 +11,7 @@ const httpOptions = {
 
 @Injectable()
 export class DocumentoService {
-    constructor(private requestManager: RequestManager) {
+    constructor(private readonly requestManager: RequestManager) {
         this.requestManager.setPath('DOCUMENTO_SERVICE');
       }
       get(endpoint:string) {
